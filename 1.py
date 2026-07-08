@@ -22,7 +22,7 @@ def op_menu():
         return 0
  
     
-def Stock_marca(marca, dicc_stock, dicc_productos):
+def Stock_marca(marca, stock, productos):
    total = 0
    for marca, stock in productos.items():
         
@@ -30,7 +30,7 @@ def Stock_marca(marca, dicc_stock, dicc_productos):
             total += marca[stock][1] 
             print(f"El total de unidades disponibles es: {total}")
 
-def Busqueda_por_precio():
+def Busqueda_por_precio(precio_min, precio_max, productos,stock):
     resultados = []
     for marca, datos_productos in productos.items():
         precio = datos_productos[0]
@@ -46,11 +46,16 @@ def Busqueda_por_precio():
     else:
         print("No hay arreglos en ese rango de precios.")
 
-def busqueda_precio(precio_min, precio_max):
-   print("hola")
 
-def Actualizar_precio(modelo, p):
-   print("hola")
+def Actualizar_precio(modelo,nuevo_precio, stock):
+   
+    if Busqueda_por_precio(modelo, stock):
+        # Buscamos la clave real que coincida en mayúsculas
+        for clave in modelo.keys():
+            if clave.upper() == modelo.upper():
+                modelo[clave][0] = nuevo_precio
+                return True
+    return False
 
 productos = {'8475HD': ['HP', 15.6, '8GB', 'DD', '1T', 'Intel Core i5', 'Nvidia GTX1050'],
     '2175HD': ['lenovo', 14, '4GB', 'SSD', '512GB', 'Intel Core i5', 'Nvidia GTX1050'],
@@ -66,24 +71,53 @@ stock = {'8475HD': [387990,10], '2175HD': [327990,4], 'JjfFHD': [424990,1],
     'fgdxFHD': [664990,21], '123FHD': [290890,32], '342FHD': [444990,7],
     'GF75HD': [749990,2], 'UWU131HD': [349990,1], 'FS1230HD': [249990,0],
 }
+def main():
+    while True:
+        menu_principal
+        op=op_menu()
+
+        if op==1:
+            marca=input("Ingresa la marca del producto").strip().lower()
+            Stock_marca()    
+        elif op==2:
+            
+            while True:
+                try:
+                    precio_min = int(input("Ingrese precio mínimo: "))
+                    precio_max = int(input("Ingrese precio máximo: "))
+                    if precio_min >= 0 and precio_max >= 0 and precio_min <= precio_max:
+                        break
+                    else:
+                        print("Valores inválidos (asegúrese que min <= max y sean positivos).")
+                except ValueError:
+                    print("Debe ingresar valores enteros")
+            
+            Busqueda_por_precio(precio_min, precio_max, productos, stock)
+        elif op==3:
+             procesar_actualizacion = True
+             while procesar_actualizacion:
+                marca = input("Ingrese marca del producto: ")
+                try:
+                    nuevo_p = int(input("Ingrese nuevo precio: "))
+                    if nuevo_p > 0:
+                        if Actualizar_precio(marca, nuevo_p, productos):
+                            print("Precio actualizado!!")
+                        else:
+                            print("El modelo no existe!!")
+                    else:
+                        print("El precio debe ser un entero positivo.")
+                except ValueError:
+                    print("Debe ingresar un valor entero para el precio.")
+                
+                resp = input("¿Desea actualizar otro precio (s/n)?: ")
+                if resp.lower() != 's':
+                    procesar_actualizacion = False
+        elif op==4:
+            print("Programa finalizado.")
+        else:
+            print("Debe seleccionar una opción válida!!")
 
 
-while True:
-    menu_principal
-    op=op_menu
-
-    if op==1:
-       marca=input("Ingresa la marca del producto").strip().lower()
-       Stock_marca
-       
-    elif op==2:
-       Busqueda_por_precio
-       precio_min=int(input("Ingrese el rango de precio minimo: "))
-       precio_max=int(input("Ingrese el ango de precio maximo: "))
-    elif op==3:
-       Actualizar_precio
-    elif op==4:
-       print("Programa finalizado.")
-    else:
-       print("Debe seleccionar una opción válida!!”")
- 
+if __name__ == "__main__":
+            main()
+            
